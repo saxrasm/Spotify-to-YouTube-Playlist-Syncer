@@ -1,0 +1,38 @@
+# Environment
+.env
+
+# Secrets & OAuth tokens
+client_secrets.json
+token.json
+.spotify_cache
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs & data (keep structure, ignore content)
+data/sync_log.json
