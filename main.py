@@ -31,7 +31,7 @@ def cmd_list(sp) -> None:
         return
 
     print(f"\n{'#':>4}  {'Tracks':>6}  Playlist Name")
-    print("─" * 60)
+    print("-" * 60)
     for i, pl in enumerate(playlists):
         print(f"{i:>4}  {pl['track_count']:>6}  {pl['name']}")
         print(f"       ID: {pl['id']}")
@@ -52,7 +52,7 @@ def cmd_sync(sp, youtube, playlist_arg: str, options: dict) -> None:
             sys.exit(1)
         targets = [target]
 
-    print(f"\nSyncing {len(targets)} playlist(s)…")
+    print(f"\nSyncing {len(targets)} playlist(s)...")
 
     grand_total = grand_synced = grand_skipped = grand_failed = 0
 
@@ -70,7 +70,7 @@ def cmd_sync(sp, youtube, playlist_arg: str, options: dict) -> None:
         grand_failed += result["failed"]
 
     if len(targets) > 1:
-        print("\n" + "═" * 60)
+        print("\n" + "=" * 60)
         print("  Grand Total Summary")
         print(f"  Playlists : {len(targets)}")
         print(f"  Tracks    : {grand_total}")
@@ -113,17 +113,17 @@ def main() -> None:
 
     args = parser.parse_args()
 
-    print("Authenticating with Spotify…")
+    print("Authenticating with Spotify...")
     sp = get_spotify_client()
-    print("✓ Spotify ready.")
+    print("[OK] Spotify ready.")
 
     if args.list:
         cmd_list(sp)
         return
 
-    print("Authenticating with YouTube…")
+    print("Authenticating with YouTube...")
     youtube = get_youtube_service()
-    print("✓ YouTube ready.")
+    print("[OK] YouTube ready.")
 
     options = {
         "update": args.update,

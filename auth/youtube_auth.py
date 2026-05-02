@@ -49,7 +49,7 @@ def get_youtube_service():
 
         if not creds:
             flow = InstalledAppFlow.from_client_secrets_file(client_secrets_file, SCOPES)
-            creds = flow.run_local_server(port=8080, prompt="consent")
+            creds = flow.run_local_server(port=0, prompt="consent")
             print("[YouTube Auth] Authentication successful.")
 
         # Persist the credentials

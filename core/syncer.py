@@ -74,15 +74,15 @@ def sync_playlist(
 
     print(f"\n{'[DRY RUN] ' if dry_run else ''}Syncing: '{playlist_name}'")
 
-    # ── 1. Fetch Spotify tracks ──────────────────────────────────────────────
+    # -- 1. Fetch Spotify tracks ----------------------------------------------
     tracks = get_playlist_tracks(sp, spotify_playlist_id)
     if not tracks:
-        print(f"  ⚠ Playlist '{playlist_name}' is empty — skipping.")
+        print(f"  [WARN] Playlist '{playlist_name}' is empty — skipping.")
         return {"total": 0, "synced": 0, "skipped": 0, "failed": 0, "skipped_tracks": []}
 
     print(f"  Found {len(tracks)} tracks on Spotify.")
 
-    # ── 2. Resolve YouTube playlist ──────────────────────────────────────────
+    # -- 2. Resolve YouTube playlist ------------------------------------------
     yt_playlist_id: Optional[str] = None
     existing_video_ids: set = set()
 
@@ -109,12 +109,12 @@ def sync_playlist(
             )
 
         if not yt_playlist_id:
-            print("  ✗ Could not create/find YouTube playlist. Aborting.")
+            print("  [FAIL] Could not create/find YouTube playlist. Aborting.")
             return {"total": len(tracks), "synced": 0, "skipped": 0, "failed": len(tracks), "skipped_tracks": []}
     else:
         yt_playlist_id = "DRY_RUN_PLAYLIST"
 
-    # ── 3. Process each track ────────────────────────────────────────────────
+    # -- 3. Process each track ------------------------------------------------
     synced, skipped, failed = 0, 0, 0
     skipped_tracks = []
 
@@ -135,14 +135,14 @@ def sync_playlist(
             result = search_video(youtube, query)
         except HttpError as e:
             if e.resp.status == 403:
-                print("\n  ✗ YouTube quota exceeded (HTTP 403). Stopping sync.")
+                print("\n  [FAIL] YouTube quota exceeded (HTTP 403). Stopping sync.")
                 print("    Wait until midnight Pacific Time for quota to reset.")
                 failed += 1
                 break
             result = None
 
         if not result:
-            print(f"{prefix} ✗ No results — {artist} - {title}")
+            print(f"{prefix} [FAIL] No results — {artist} - {title}")
             failed += 1
             skipped_tracks.append({"track": title, "artist": artist, "reason": "no_results"})
             time.sleep(REQUEST_DELAY)
@@ -151,7 +151,7 @@ def sync_playlist(
         is_match, score = is_good_match(track, result, threshold)
 
         if not is_match:
-            print(f"{prefix} ⚠ Low confidence ({score:.0f}) — {artist} - {title}")
+            print(f"{prefix} [WARN] Low confidence ({score:.0f}) — {artist} - {title}")
             skipped += 1
             skipped_tracks.append(
                 {
@@ -167,7 +167,7 @@ def sync_playlist(
 
         # Skip duplicates
         if result["video_id"] in existing_video_ids:
-            print(f"{prefix} ⏭ Already in playlist — {artist} - {title}")
+            print(f"{prefix} [SKIP] Already in playlist — {artist} - {title}")
             synced += 1  # Count as synced (already there)
             time.sleep(REQUEST_DELAY)
             continue
@@ -176,7 +176,7 @@ def sync_playlist(
             success = add_video_to_playlist(youtube, yt_playlist_id, result["video_id"])
         except HttpError as e:
             if e.resp.status == 403:
-                print("\n  ✗ YouTube quota exceeded (HTTP 403). Stopping sync.")
+                print("\n  [FAIL] YouTube quota exceeded (HTTP 403). Stopping sync.")
                 failed += 1
                 break
             success = False
@@ -184,15 +184,15 @@ def sync_playlist(
         if success:
             existing_video_ids.add(result["video_id"])
             synced += 1
-            print(f"{prefix} ✓ {score:.0f}  {artist} - {title}")
+            print(f"{prefix} [OK] {score:.0f}  {artist} - {title}")
         else:
             failed += 1
             skipped_tracks.append({"track": title, "artist": artist, "reason": "insert_failed"})
 
         time.sleep(REQUEST_DELAY)
 
-    # ── 4. Print & log summary ────────────────────────────────────────────────
-    print(f"\n  ── Summary for '{playlist_name}' ──")
+    # -- 4. Print & log summary ------------------------------------------------
+    print(f"\n  -- Summary for '{playlist_name}' --")
     print(f"     Total   : {len(tracks)}")
     print(f"     Synced  : {synced}")
     print(f"     Skipped : {skipped}")
